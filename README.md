@@ -15,6 +15,7 @@ The platform serves as an automated Security Operations Center (SOC) dashboard. 
 
 ## 📑 Table of Contents
 - [✨ Key Features](#-key-features)
+- [📸 Screenshots](#-screenshots)
 - [🏗️ System Architecture](#️-system-architecture)
 - [🛠️ Technology Stack](#️-technology-stack)
 - [📂 Project Directory Structure](#-project-directory-structure)
@@ -45,6 +46,18 @@ The platform serves as an automated Security Operations Center (SOC) dashboard. 
 * **Threat Intel (IOC) Manager**: Full CRUD operations for IP blacklists, malicious domains, and file signatures.
 * **SOC Assistant Chatbot**: Integrated virtual assistant capable of reporting platform telemetry, explaining threat vectors, and assisting security operators.
 * **SMTP Email Notifications & Password Recovery**: Automated alerts and tokenized password reset links sent via configurable SMTP.
+
+---
+
+## 📸 Screenshots
+
+| SOC Dashboard | Log Ingestion & Malware Analysis |
+| :---: | :---: |
+| ![SOC Dashboard](screenshots/dashboard.png) | ![Log Ingestion](screenshots/log_ingestion.png) |
+
+| Threat Investigation Queue | SOAR Incident Response & Reports |
+| :---: | :---: |
+| ![Threat Alerts](screenshots/threat_alerts.png) | ![SOAR Incidents](screenshots/soar_incidents.png) |
 
 ---
 
