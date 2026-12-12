@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Incident Reports - AI Cyber Risk Platform{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="mb-4">
+        <h2 class="text-white">Security Incident Reports Queue</h2>
+        <p class="text-muted small">Access active security containment logs, audited mitigations, and downloadable PDF technical reports.</p>
+    </div>
+
+    <!-- Incident Reports Table -->
+    <div class="card glass-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="text-white mb-0"><i class="fa-solid fa-briefcase-medical text-primary me-2"></i>Logged Incident Records</h5>
+            <span class="text-muted small">Total Incidents: {{ incidents | length }}</span>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table custom-table">
+                <thead>
+                    <tr>
+                        <th>Incident ID</th>
+                        <th>Alert ID</th>
+                        <th>Severity</th>
+                        <th>Source IP</th>
+                        <th>Target User</th>
+                        <th>Generated At</th>
+                        <th>Mitigation Files</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if incidents %}
+                        {% for inc in incidents %}
+                        <tr>
+                            <td><strong class="text-white">INC-{{ inc.report_id }}</strong></td>
+                            <td>#{{ inc.alert_id }}</td>
+                            <td>
+                                <span class="badge badge-custom {% if inc.severity == 'Critical' %}badge-critical{% elif inc.severity == 'High' %}badge-high{% elif inc.severity == 'Medium' %}badge-medium{% else %}badge-low{% endif %}">
+                                    {{ inc.severity }}
+                                </span>
+                            </td>
+                            <td><code>{{ inc.source_ip }}</code></td>
+                            <td><code>{{ inc.username or 'N/A' }}</code></td>
+                            <td><span class="small text-muted">{{ inc.generated_at }}</span></td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a href="/download_report/{{ inc.alert_id }}" class="btn btn-sm btn-outline-info font-weight-bold py-1">
+                                        <i class="fa-solid fa-file-pdf me-1"></i> Download PDF
+                                    </a>
+                                    <a href="{{ url_for('alerts_route') }}#alert-{{ inc.alert_id }}" class="btn btn-sm btn-outline-secondary font-weight-bold py-1">
+                                        <i class="fa-solid fa-eye me-1"></i> View Alert
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">No active incident reports compiled. Critical threats exceeding risk score threshold automatically compile reports.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

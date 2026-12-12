@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Register - AI Cyber Risk Platform{% endblock %}
+
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 100vh;">
+    <div class="card glass-card p-4 col-lg-6 col-md-8 col-sm-10 shadow-lg border-opacity-20">
+        <div class="text-center mb-4">
+            <h2 class="text-white"><i class="fa-solid fa-user-plus text-primary me-2"></i>CREATE ACCOUNT</h2>
+            <p class="text-muted small">Register a new operator with Role-Based Access Control</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('register_route') }}" class="needs-validation" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="username" class="form-label text-secondary small">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-dark border-secondary border-opacity-25 text-secondary"><i class="fa-solid fa-user"></i></span>
+                        <input type="text" class="form-control bg-dark bg-opacity-50 border-secondary border-opacity-25 text-white" id="username" name="username" placeholder="e.g. jdoe" required autocomplete="username">
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="email" class="form-label text-secondary small">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-dark border-secondary border-opacity-25 text-secondary"><i class="fa-solid fa-envelope"></i></span>
+                        <input type="email" class="form-control bg-dark bg-opacity-50 border-secondary border-opacity-25 text-white" id="email" name="email" placeholder="e.g. user@company.com" required autocomplete="email">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="password" class="form-label text-secondary small">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-dark border-secondary border-opacity-25 text-secondary"><i class="fa-solid fa-lock"></i></span>
+                        <input type="password" class="form-control bg-dark bg-opacity-50 border-secondary border-opacity-25 text-white" id="password" name="password" placeholder="Enter secure password" required autocomplete="new-password">
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="role" class="form-label text-secondary small">Security Access Role</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-dark border-secondary border-opacity-25 text-secondary"><i class="fa-solid fa-shield"></i></span>
+                        <select class="form-select bg-dark bg-opacity-50 border-secondary border-opacity-25 text-white" id="role" name="role" required>
+                            <option value="" disabled selected>Select Access Level</option>
+                            <option value="Admin">Admin (Full Control)</option>
+                            <option value="Security Analyst">Security Analyst (Write/Audit)</option>
+                            <option value="Viewer">Viewer (Read Only)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary w-100 py-2 font-weight-bold my-3 shadow-sm" style="border-radius: 10px;">
+                <i class="fa-solid fa-circle-check me-2"></i>Create New Account
+            </button>
+            
+            <div class="text-center mt-2">
+                <span class="text-muted small">Already have an account? <a href="{{ url_for('login_route') }}" class="text-primary font-weight-bold text-decoration-none">Log in here</a></span>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Enable Bootstrap validation
+(function () {
+  'use strict'
+  var forms = document.querySelectorAll('.needs-validation')
+  Array.prototype.slice.call(forms)
+    .forEach(function (form) {
+      form.addEventListener('submit', function (event) {
+        if (!form.checkValidity()) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+        form.classList.add('was-validated')
+      }, false)
+    })
+})()
+</script>
+{% endblock %}

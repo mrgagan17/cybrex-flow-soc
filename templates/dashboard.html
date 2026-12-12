@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+{% block title %}SOC Dashboard - AI Cyber Risk Platform{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-white mb-0">Security Operations Center (SOC)</h2>
+            <p class="text-muted small">Real-time SIEM monitoring & SOAR automated prevention controls</p>
+        </div>
+        <div>
+            <button class="btn btn-sm btn-outline-secondary me-2" onclick="location.reload();">
+                <i class="fa-solid fa-arrows-rotate me-1"></i> Refresh Stream
+            </button>
+            <span class="badge badge-custom badge-safe py-2 px-3"><i class="fa-solid fa-circle-check me-2"></i>SOAR Engine Active</span>
+        </div>
+    </div>
+
+    <!-- Severity Summary Statistics Counters -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-3 col-sm-6">
+            <div class="card glass-card kpi-card kpi-critical p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small d-block uppercase font-weight-bold">Critical Threats</span>
+                        <h3 class="text-white mb-0 mt-1 glow-text-critical" id="count-critical">{{ stats.critical | default(0) }}</h3>
+                    </div>
+                    <div class="text-danger"><i class="fa-solid fa-radiation fa-2x"></i></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-sm-6">
+            <div class="card glass-card kpi-card kpi-high p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small d-block uppercase font-weight-bold">High Severity</span>
+                        <h3 class="text-white mb-0 mt-1 glow-text-high" id="count-high">{{ stats.high | default(0) }}</h3>
+                    </div>
+                    <div class="text-warning"><i class="fa-solid fa-triangle-exclamation fa-2x"></i></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-sm-6">
+            <div class="card glass-card kpi-card kpi-medium p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small d-block uppercase font-weight-bold">Medium Risks</span>
+                        <h3 class="text-white mb-0 mt-1 glow-text-medium" id="count-medium">{{ stats.medium | default(0) }}</h3>
+                    </div>
+                    <div class="text-info"><i class="fa-solid fa-bolt-lightning fa-2x"></i></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-sm-6">
+            <div class="card glass-card kpi-card kpi-low p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small d-block uppercase font-weight-bold">Total Detections</span>
+                        <h3 class="text-white mb-0 mt-1 glow-text-low" id="count-total">{{ stats.total_alerts | default(0) }}</h3>
+                    </div>
+                    <div class="text-primary"><i class="fa-solid fa-network-wired fa-2x"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Visualizations: Threat Map & Chart Section -->
+    <div class="row g-4 mb-4">
+        <!-- Threat Hotspot Map using Leaflet -->
+        <div class="col-xl-7">
+            <div class="card glass-card p-3 h-100">
+                <h5 class="text-white mb-3"><i class="fa-solid fa-earth-americas text-primary me-2"></i>Threat Hotspot Map (Geolocations)</h5>
+                <div id="map"></div>
+            </div>
+        </div>
+        
+        <!-- Attack Trends Graph -->
+        <div class="col-xl-5">
+            <div class="card glass-card p-3 h-100">
+                <h5 class="text-white mb-3"><i class="fa-solid fa-chart-area text-primary me-2"></i>Daily Attack Trends</h5>
+                <div class="chart-container" style="position: relative; height:300px; width:100%">
+                    <canvas id="trendsChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Workspace Tables Grid -->
+    <div class="row g-4">
+        <!-- Active Alerts Queue -->
+        <div class="col-lg-8">
+            <div class="card glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="text-white mb-0"><i class="fa-solid fa-shield-virus text-primary me-2"></i>Active Threat Alerts Queue</h5>
+                    <a href="{{ url_for('alerts_route') }}" class="btn btn-sm btn-outline-primary">View All Alerts</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table custom-table">
+                        <thead>
+                            <tr>
+                                <th>Source IP</th>
+                                <th>Category</th>
+                                <th>Severity</th>
+                                <th>Risk Score</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if active_alerts %}
+                                {% for alert in active_alerts %}
+                                <tr>
+                                    <td><code class="text-white">{{ alert.source_ip }}</code></td>
+                                    <td>{{ alert.log_type }}</td>
+                                    <td>
+                                        <span class="badge badge-custom {% if alert.severity == 'Critical' %}badge-critical{% elif alert.severity == 'High' %}badge-high{% elif alert.severity == 'Medium' %}badge-medium{% else %}badge-low{% endif %}">
+                                            {{ alert.severity }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="progress bg-secondary bg-opacity-25" style="height: 6px; width: 80px;">
+                                            <div class="progress-bar {% if alert.threat_score >= 75 %}bg-danger{% elif alert.threat_score >= 50 %}bg-warning{% else %}bg-info{% endif %}" role="progressbar" style="width: {{ alert.threat_score }}%"></div>
+                                        </div>
+                                        <span class="small ms-1 font-weight-bold">{{ alert.threat_score }}%</span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('alerts_route') }}#alert-{{ alert.alert_id }}" class="btn btn-xs btn-outline-info py-1 px-2" style="font-size:0.75rem;">
+                                            <i class="fa-solid fa-magnifying-glass-chart"></i> Inspect
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4">No active threat alerts recorded.</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Actions: Blocked IPs & Login Timeline -->
+        <div class="col-lg-4">
+            <div class="card glass-card p-4 mb-4">
+                <h5 class="text-white mb-3"><i class="fa-solid fa-ban text-danger me-2"></i>Active Banned IPs</h5>
+                <ul class="list-group list-group-flush bg-transparent">
+                    {% if blocked_ips %}
+                        {% for b in blocked_ips[:5] %}
+                        <li class="list-group-item bg-transparent text-white px-0 py-2 border-secondary border-opacity-10 d-flex justify-content-between align-items-center">
+                            <div>
+                                <code class="text-warning">{{ b.ip_address }}</code>
+                                <div class="text-muted small" style="font-size: 0.7rem;">{{ b.reason }}</div>
+                            </div>
+                            <span class="text-muted small" style="font-size: 0.75rem;">{{ (b.blocked_at | string).split(' ')[1] if ' ' in (b.blocked_at | string) else (b.blocked_at | string) }}</span>
+                        </li>
+                        {% endfor %}
+                    {% else %}
+                        <li class="list-group-item bg-transparent text-muted text-center px-0 py-3">No banned IPs.</li>
+                    {% endif %}
+                </ul>
+            </div>
+            
+            <div class="card glass-card p-4">
+                <h5 class="text-white mb-3"><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i>Recent Login Activity</h5>
+                <ul class="list-group list-group-flush bg-transparent">
+                    {% if recent_logins %}
+                        {% for log in recent_logins[:5] %}
+                        <li class="list-group-item bg-transparent text-white px-0 py-2 border-secondary border-opacity-10">
+                            <div class="d-flex justify-content-between">
+                                <span class="small font-weight-bold">{{ log.username }}</span>
+                                <span class="text-muted small" style="font-size:0.7rem;">{{ log.timestamp }}</span>
+                            </div>
+                            <div class="text-muted small" style="font-size:0.75rem;">
+                                IP: <code>{{ log.source_ip }}</code> - {% if 'failed' in log.raw_content.lower() %}<span class="text-danger">Failed Login</span>{% else %}<span class="text-success">Success</span>{% endif %}
+                            </div>
+                        </li>
+                        {% endfor %}
+                    {% else %}
+                        <li class="list-group-item bg-transparent text-muted text-center px-0 py-3">No recent logins.</li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // 1. Chart.js Configurations
+    const ctx = document.getElementById('trendsChart').getContext('2d');
+    const trendsChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ chart_labels | tojson }},
+            datasets: [{
+                label: 'Threat Alerts Detected',
+                data: {{ chart_data | tojson }},
+                borderColor: '#3b82f6',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                borderWidth: 2.5,
+                fill: true,
+                tension: 0.35,
+                pointRadius: 4,
+                pointBackgroundColor: '#3b82f6'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: {
+                    grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                    ticks: { color: '#9ca3af', font: { family: 'Outfit' } }
+                },
+                y: {
+                    grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                    ticks: { color: '#9ca3af', font: { family: 'Outfit' }, precision: 0 },
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // 2. Leaflet Map Configuration
+    // Initialize map centering on India coordinates
+    const map = L.map('map', {
+        zoomControl: false,
+        attributionControl: false
+    }).setView([20.5937, 78.9629], 5);
+
+    // Dark-themed OpenStreetMap tiles (no API key required)
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19
+    }).addTo(map);
+
+    // Custom Red Icon for Malicious IP Markers
+    const malIcon = L.divIcon({
+        className: 'custom-div-icon',
+        html: "<div style='background-color:#ef4444; width:12px; height:12px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 8px #ef4444;'></div>",
+        iconSize: [12, 12],
+        iconAnchor: [6, 6]
+    });
+
+    // Add Simulated Coordinates based on Source IPs in alerts database
+    const markerData = {{ map_markers | tojson }};
+    
+    // Coordinates simulation helper map (Local Indian Cities)
+    const ipGeo = {
+        '198.51.100.42': [12.9716, 77.5946],   // Bengaluru
+        '203.0.113.88': [19.0760, 72.8777],    // Mumbai
+        '185.220.101.5': [28.7041, 77.1025],   // Delhi
+        '185.220.101.8': [13.0827, 80.2707],   // Chennai
+        '185.220.101.12': [17.3850, 78.4867],  // Hyderabad
+        'default': [12.9716, 77.5946]          // Bengaluru fallback
+    };
+
+    // Inland cities list to guarantee coordinates remain on land when mapping other/simulated IPs
+    const inlandCities = [
+        [12.9716, 77.5946],   // Bengaluru
+        [28.7041, 77.1025],   // Delhi
+        [17.3850, 78.4867],   // Hyderabad
+        [18.5204, 73.8567],   // Pune
+        [26.9124, 75.7873],   // Jaipur
+        [26.8467, 80.9462],   // Lucknow
+        [21.1458, 79.0882],   // Nagpur
+        [22.7196, 75.8577],   // Indore
+        [23.2599, 77.4126],   // Bhopal
+        [25.5941, 85.1376]    // Patna
+    ];
+
+    // Helper to hash a string to a stable numeric value
+    function getStableHash(str) {
+        let hash = 0;
+        for (let i = 0; i < str.length; i++) {
+            hash = str.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        return Math.abs(hash);
+    }
+
+    markerData.forEach(item => {
+        let coords;
+        if (ipGeo[item.ip]) {
+            coords = ipGeo[item.ip];
+        } else {
+            // Pick a stable inland city based on the IP address hash
+            const hash = getStableHash(item.ip);
+            const baseCity = inlandCities[hash % inlandCities.length];
+            
+            // Apply a small stable jitter (±0.15 degrees) so markers do not overlap, but remain on land
+            const latJitter = ((hash % 100) / 100 - 0.5) * 0.3;
+            const lngJitter = (((hash >> 4) % 100) / 100 - 0.5) * 0.3;
+            
+            coords = [baseCity[0] + latJitter, baseCity[1] + lngJitter];
+        }
+        
+        L.marker(coords, {icon: malIcon})
+            .bindPopup(`<b style="color:#000;">Threat Detected</b><br/>IP: ${item.ip}<br/>Type: ${item.type}<br/>Severity: ${item.severity}`)
+            .addTo(map);
+    });
+</script>
+{% endblock %}

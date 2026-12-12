@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Threat Intelligence - AI Cyber Risk Platform{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="mb-4">
+        <h2 class="text-white">Threat Intelligence Indicator Registry</h2>
+        <p class="text-muted small">Manage local Indicators of Compromise (IOCs) including malicious external IP ranges, malware hashes, and phishing domains.</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Add Indicator Form (4 columns) -->
+        <div class="col-lg-4">
+            <div class="card glass-card p-4">
+                <h5 class="text-white mb-3"><i class="fa-solid fa-plus text-primary me-2"></i>Register New IOC</h5>
+                <form action="{{ url_for('threat_intel_add') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    
+                    <div class="mb-3">
+                        <label for="indicator_type" class="form-label text-secondary small">Indicator Type</label>
+                        <select class="form-select bg-dark border-secondary border-opacity-25 text-white" id="indicator_type" name="indicator_type" required>
+                            <option value="IP">IP Address</option>
+                            <option value="Domain">Phishing Domain</option>
+                            <option value="Hash">Malware Hash (SHA-256)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="indicator_value" class="form-label text-secondary small">Indicator Value</label>
+                        <input type="text" class="form-control bg-dark border-secondary border-opacity-25 text-white" id="indicator_value" name="indicator_value" placeholder="e.g. 185.220.101.5 or bad-site.com" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="severity" class="form-label text-secondary small">Threat Severity Level</label>
+                        <select class="form-select bg-dark border-secondary border-opacity-25 text-white" id="severity" name="severity" required>
+                            <option value="Critical">Critical (Immediate Block)</option>
+                            <option value="High">High Severity</option>
+                            <option value="Medium">Medium Severity</option>
+                            <option value="Low">Low Severity</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 font-weight-bold" {% if current_user.role == 'Viewer' %}disabled{% endif %}>
+                        <i class="fa-solid fa-circle-plus me-2"></i>Add to Registry
+                    </button>
+                    {% if current_user.role == 'Viewer' %}
+                        <span class="text-danger small d-block mt-1 text-center"><i class="fa-solid fa-triangle-exclamation"></i> Viewers cannot add IOCs.</span>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+
+        <!-- Indicators Registry Table (8 columns) -->
+        <div class="col-lg-8">
+            <div class="card glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="text-white mb-0"><i class="fa-solid fa-database text-primary me-2"></i>Active IOC Databases</h5>
+                    <!-- Search input -->
+                    <div style="width: 250px;">
+                        <input type="text" id="iocSearch" onkeyup="filterIOCs()" class="form-control form-control-sm bg-dark border-secondary border-opacity-25 text-white" placeholder="Search values...">
+                    </div>
+                </div>
+                
+                <div class="table-responsive" style="max-height: 480px; overflow-y: auto;">
+                    <table class="table custom-table" id="iocTable">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Value</th>
+                                <th>Severity</th>
+                                <th>Control</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if indicators %}
+                                {% for ioc in indicators %}
+                                <tr class="ioc-row">
+                                    <td>
+                                        <span class="small font-weight-bold text-muted text-uppercase">
+                                            {% if ioc.indicator_type == 'IP' %}<i class="fa-solid fa-network-wired text-info me-1"></i>{% elif ioc.indicator_type == 'Domain' %}<i class="fa-solid fa-globe text-warning me-1"></i>{% else %}<i class="fa-solid fa-bug text-danger me-1"></i>{% endif %}
+                                            {{ ioc.indicator_type }}
+                                        </span>
+                                    </td>
+                                    <td><code class="text-white">{{ ioc.indicator_value }}</code></td>
+                                    <td>
+                                        <span class="badge badge-custom {% if ioc.severity == 'Critical' %}badge-critical{% elif ioc.severity == 'High' %}badge-high{% elif ioc.severity == 'Medium' %}badge-medium{% else %}badge-low{% endif %}">
+                                            {{ ioc.severity }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <form action="{{ url_for('threat_intel_delete', indicator_id=ioc.indicator_id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this indicator from the database?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-xs btn-outline-danger py-1 px-2" style="font-size:0.75rem;" {% if current_user.role == 'Viewer' %}disabled{% endif %}>
+                                                <i class="fa-solid fa-trash-can"></i> Remove
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">No threat indicators logged.</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function filterIOCs() {
+        const input = document.getElementById('iocSearch');
+        const filter = input.value.toLowerCase();
+        const rows = document.querySelectorAll('.ioc-row');
+        
+        rows.forEach(row => {
+            const valCell = row.cells[1].textContent.toLowerCase();
+            const typeCell = row.cells[0].textContent.toLowerCase();
+            if (valCell.includes(filter) || typeCell.includes(filter)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+</script>
+{% endblock %}

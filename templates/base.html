@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Cyber Risk Intelligence Platform{% endblock %}</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Sidebar Navigation -->
+            {% if current_user.is_authenticated %}
+            <nav class="col-lg-2 col-md-3 sidebar p-0 d-md-block d-none">
+                <div class="p-4 border-bottom border-secondary border-opacity-25 text-center">
+                    <h5 class="text-white mb-1"><i class="fa-solid fa-shield-halved text-primary me-2"></i>Cybrex Flow</h5>
+                    <span class="text-muted small">Threat Control & Defense</span>
+                </div>
+                
+                <div class="mt-4">
+                    <a href="{{ url_for('dashboard_route') }}" class="nav-link {% if request.endpoint == 'dashboard_route' %}active{% endif %}">
+                        <i class="fa-solid fa-chart-line"></i> SOC Dashboard
+                    </a>
+                    
+                    <a href="{{ url_for('upload_logs_route') }}" class="nav-link {% if request.endpoint == 'upload_logs_route' %}active{% endif %}">
+                        <i class="fa-solid fa-upload"></i> Log Ingestion
+                    </a>
+                    
+                    <a href="{{ url_for('alerts_route') }}" class="nav-link {% if request.endpoint == 'alerts_route' %}active{% endif %}">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Threat Alerts
+                    </a>
+                    
+                    <a href="{{ url_for('incidents_route') }}" class="nav-link {% if request.endpoint == 'incidents_route' %}active{% endif %}">
+                        <i class="fa-solid fa-briefcase-medical"></i> SOAR Incidents
+                    </a>
+                    
+                    <a href="{{ url_for('threat_intel_route') }}" class="nav-link {% if request.endpoint == 'threat_intel_route' %}active{% endif %}">
+                        <i class="fa-solid fa-globe"></i> Threat Intel IOCs
+                    </a>
+                    
+                    <a href="{{ url_for('chatbot_route') }}" class="nav-link {% if request.endpoint == 'chatbot_route' %}active{% endif %}">
+                        <i class="fa-solid fa-robot"></i> AI Analyst Chat
+                    </a>
+                    
+                    <hr class="mx-3 my-4 border-secondary border-opacity-25">
+                    
+                    <a href="{{ url_for('profile_route') }}" class="nav-link {% if request.endpoint == 'profile_route' %}active{% endif %}">
+                        <i class="fa-solid fa-user-gear"></i> Settings
+                    </a>
+                    
+                    <a href="{{ url_for('logout_route') }}" class="nav-link text-danger">
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout
+                    </a>
+                </div>
+                
+                <!-- User footer info -->
+                <div class="position-absolute bottom-0 w-100 p-3 border-top border-secondary border-opacity-25 text-center">
+                    <span class="text-white d-block small">{{ current_user.username }}</span>
+                    <span class="badge badge-custom {% if current_user.role == 'Admin' %}badge-critical{% elif current_user.role == 'Security Analyst' %}badge-high{% else %}badge-low{% endif %} mt-1">{{ current_user.role }}</span>
+                </div>
+            </nav>
+            {% endif %}
+
+            <!-- Main Content Section -->
+            <main class="{% if current_user.is_authenticated %}col-lg-10 col-md-9 content-wrapper{% else %}col-12 p-0{% endif %}">
+                <!-- Mobile Navigation Bar -->
+                {% if current_user.is_authenticated %}
+                <nav class="navbar navbar-expand-md navbar-dark bg-dark d-md-none d-flex p-3 border-bottom border-secondary border-opacity-25">
+                    <div class="container-fluid">
+                        <a class="navbar-brand font-weight-bold" href="#"><i class="fa-solid fa-shield-halved text-primary me-2"></i>Cybrex Flow</a>
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarCollapse">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                    </div>
+                    <div class="collapse navbar-collapse" id="sidebarCollapse">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0 mt-3">
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard_route') }}"><i class="fa-solid fa-chart-line me-2"></i>SOC Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('upload_logs_route') }}"><i class="fa-solid fa-upload me-2"></i>Log Ingestion</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('alerts_route') }}"><i class="fa-solid fa-triangle-exclamation me-2"></i>Threat Alerts</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('incidents_route') }}"><i class="fa-solid fa-briefcase-medical me-2"></i>SOAR Incidents</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('threat_intel_route') }}"><i class="fa-solid fa-globe me-2"></i>Threat Intel IOCs</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('chatbot_route') }}"><i class="fa-solid fa-robot me-2"></i>AI Analyst Chat</a></li>
+                            <li class="nav-item"><a class="nav-link text-danger" href="{{ url_for('logout_route') }}"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+                        </ul>
+                    </div>
+                </nav>
+                {% endif %}
+
+                <!-- Flash Notifications Block -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="container-fluid px-0 mb-4">
+                    {% for category, message in messages %}
+                    <div class="alert alert-dismissible fade show glass-card border-secondary text-white {% if category == 'error' or category == 'danger' %}border-danger border-opacity-50{% elif category == 'success' %}border-success border-opacity-50{% endif %}" role="alert">
+                        {% if category == 'error' or category == 'danger' %}
+                            <i class="fa-solid fa-circle-exclamation text-danger me-2"></i>
+                        {% elif category == 'success' %}
+                            <i class="fa-solid fa-circle-check text-success me-2"></i>
+                        {% else %}
+                            <i class="fa-solid fa-circle-info text-info me-2"></i>
+                        {% endif %}
+                        {{ message }}
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endwith %}
+
+                <!-- Actual Page Content -->
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JavaScript Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

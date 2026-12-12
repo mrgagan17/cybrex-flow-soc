@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Login - AI Cyber Risk Platform{% endblock %}
+
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 100vh;">
+    <div class="card glass-card p-4 col-lg-5 col-md-7 col-sm-10 shadow-lg border-opacity-20">
+        <div class="text-center mb-4">
+            <h2 class="text-white"><i class="fa-solid fa-shield-halved text-primary me-2"></i>Cybrex Flow</h2>
+            <p class="text-muted small">Log in to your Security Operations Center</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('login_route') }}" class="needs-validation" novalidate>
+            <!-- CSRF Token implementation -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <div class="mb-3">
+                <label for="username" class="form-label text-secondary small">Username</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-dark border-secondary border-opacity-25 text-secondary"><i class="fa-solid fa-user"></i></span>
+                    <input type="text" class="form-control bg-dark bg-opacity-50 border-secondary border-opacity-25 text-white" id="username" name="username" placeholder="Enter username" required autocomplete="username">
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <div class="d-flex justify-content-between">
+                    <label for="password" class="form-label text-secondary small">Password</label>
+                    <a href="{{ url_for('forgot_password_route') }}" class="text-primary small text-decoration-none font-weight-bold">Forgot Password?</a>
+                </div>
+                <div class="input-group">
+                    <span class="input-group-text bg-dark border-secondary border-opacity-25 text-secondary"><i class="fa-solid fa-lock"></i></span>
+                    <input type="password" class="form-control bg-dark bg-opacity-50 border-secondary border-opacity-25 text-white" id="password" name="password" placeholder="Enter password" required autocomplete="current-password">
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary w-100 py-2 font-weight-bold mb-3 shadow-sm" style="border-radius: 10px;">
+                <i class="fa-solid fa-right-to-bracket me-2"></i>Authenticate Session
+            </button>
+            
+            <div class="text-center mt-3">
+                <span class="text-muted small">Need an account? <a href="{{ url_for('register_route') }}" class="text-primary font-weight-bold text-decoration-none">Register here</a></span>
+            </div>
+        </form>
+        
+        <div class="mt-4 pt-3 border-top border-secondary border-opacity-10 text-center text-muted" style="font-size: 0.75rem;">
+            <span><i class="fa-solid fa-circle-info me-1"></i> Demo credentials available inside documentation.</span>
+        </div>
+    </div>
+</div>
+
+<script>
+// Enable Bootstrap validation
+(function () {
+  'use strict'
+  var forms = document.querySelectorAll('.needs-validation')
+  Array.prototype.slice.call(forms)
+    .forEach(function (form) {
+      form.addEventListener('submit', function (event) {
+        if (!form.checkValidity()) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+        form.classList.add('was-validated')
+      }, false)
+    })
+})()
+</script>
+{% endblock %}

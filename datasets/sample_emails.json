@@ -1,0 +1,17 @@
+[
+  {
+    "type": "Phishing (Credential Harvest)",
+    "subject": "URGENT: Verify your Amazon Seller account now!",
+    "body": "Dear Amazon Seller, We detected multiple unauthorized login attempts to your merchant portal from an IP in Russia. To safeguard your payouts, your account has been temporarily restricted. You MUST click this link to verify your identity and restore access immediately: http://amazon-seller-security-verify.net/login. Failure to verify within 24 hours will result in permanent account suspension and freezing of current balances."
+  },
+  {
+    "type": "Phishing (Overdue Invoice Malware)",
+    "subject": "Overdue payment notification - Invoice #884321",
+    "body": "Please find attached the outstanding invoice #884321, dated June 1, 2026. The current balance of $4,821.50 is now 21 days past due. A late payment charge of 1.5% per month will be assessed on all past-due balances. Click here to download the complete invoice PDF and update payment details: http://malicious-invoice-download.net/invoice_884321.zip. Please process this payment by end of business today."
+  },
+  {
+    "type": "Safe Business Email",
+    "subject": "SME Security Roadmap Update",
+    "body": "Hi team, I have updated the security platform deployment roadmap document on the shared drive. Please review the timeline for setting up the local SQLite schemas and implementing the Flask middleware, and add your comments by Wednesday. We will schedule a brief sync call on Friday to review open checklist items. Thanks, project lead."
+  }
+]

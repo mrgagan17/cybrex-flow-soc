@@ -1,0 +1,91 @@
+text,label
+URGENT: Verify your bank account login credentials now!,phishing
+You have won a free $1000 Amazon gift card! Click here.,phishing
+Update your email password immediately to prevent deletion,phishing
+Action Required: Direct deposit information updated,phishing
+Suspicious login attempt on your account - Reset password,phishing
+Invoice payment overdue - download attachment to review,phishing
+Congratulations! You are selected for a work from home job,phishing
+Account suspension notification - Click link to verify identity,phishing
+Your package delivery is pending. Pay shipping fee of $1.50,phishing
+Shared document: Financial audit reports 2026.docx,phishing
+Weekly project status update meeting notes,safe
+Request for feedback on the new software design architecture,safe
+Quarterly budget review and financial statements draft,safe
+Can we schedule a short call to discuss marketing strategy?,safe
+Your subscription invoice has been successfully processed,safe
+Invitation: Happy Hour and team building event this Friday,safe
+GitHub repository pull request merged by teammate,safe
+"Hey, here is the document you asked for yesterday",safe
+SME security platform deployment roadmap discussion,safe
+Lunch order group list for tomorrow's team workshop,safe
+URGENT: Click here to verify your Netflix account,phishing
+Your Netflix payment is overdue. View PDF invoice immediately,phishing
+Congratulations! You won the Netflix raffle. Claim prize here,phishing
+Suspicious login from Netflix detected. Reset your password,phishing
+Warning: your Netflix account is locked. Confirm details,phishing
+URGENT: Click here to verify your Amazon account,phishing
+Your Amazon payment is overdue. View PDF invoice immediately,phishing
+Congratulations! You won the Amazon raffle. Claim prize here,phishing
+Suspicious login from Amazon detected. Reset your password,phishing
+Warning: your Amazon account is locked. Confirm details,phishing
+URGENT: Click here to verify your PayPal account,phishing
+Your PayPal payment is overdue. View PDF invoice immediately,phishing
+Congratulations! You won the PayPal raffle. Claim prize here,phishing
+Suspicious login from PayPal detected. Reset your password,phishing
+Warning: your PayPal account is locked. Confirm details,phishing
+URGENT: Click here to verify your Office365 account,phishing
+Your Office365 payment is overdue. View PDF invoice immediately,phishing
+Congratulations! You won the Office365 raffle. Claim prize here,phishing
+Suspicious login from Office365 detected. Reset your password,phishing
+Warning: your Office365 account is locked. Confirm details,phishing
+URGENT: Click here to verify your Google account,phishing
+Your Google payment is overdue. View PDF invoice immediately,phishing
+Congratulations! You won the Google raffle. Claim prize here,phishing
+Suspicious login from Google detected. Reset your password,phishing
+Warning: your Google account is locked. Confirm details,phishing
+URGENT: Click here to verify your Chase Bank account,phishing
+Your Chase Bank payment is overdue. View PDF invoice immediately,phishing
+Congratulations! You won the Chase Bank raffle. Claim prize here,phishing
+Suspicious login from Chase Bank detected. Reset your password,phishing
+Warning: your Chase Bank account is locked. Confirm details,phishing
+URGENT: Click here to verify your Bank of America account,phishing
+Your Bank of America payment is overdue. View PDF invoice immediately,phishing
+Congratulations! You won the Bank of America raffle. Claim prize here,phishing
+Suspicious login from Bank of America detected. Reset your password,phishing
+Warning: your Bank of America account is locked. Confirm details,phishing
+URGENT: Click here to verify your Zoom account,phishing
+Your Zoom payment is overdue. View PDF invoice immediately,phishing
+Congratulations! You won the Zoom raffle. Claim prize here,phishing
+Suspicious login from Zoom detected. Reset your password,phishing
+Warning: your Zoom account is locked. Confirm details,phishing
+Re: Discussion about the Marketing project roadmap,safe
+Are you available for the Marketing meeting tomorrow?,safe
+Completed editing the Marketing presentation draft,safe
+Signed client contract for Marketing services,safe
+Weekly status update report for Marketing operations,safe
+Re: Discussion about the HR onboarding project roadmap,safe
+Are you available for the HR onboarding meeting tomorrow?,safe
+Completed editing the HR onboarding presentation draft,safe
+Signed client contract for HR onboarding services,safe
+Weekly status update report for HR onboarding operations,safe
+Re: Discussion about the Backend API project roadmap,safe
+Are you available for the Backend API meeting tomorrow?,safe
+Completed editing the Backend API presentation draft,safe
+Signed client contract for Backend API services,safe
+Weekly status update report for Backend API operations,safe
+Re: Discussion about the Frontend Design project roadmap,safe
+Are you available for the Frontend Design meeting tomorrow?,safe
+Completed editing the Frontend Design presentation draft,safe
+Signed client contract for Frontend Design services,safe
+Weekly status update report for Frontend Design operations,safe
+Re: Discussion about the CI/CD Pipeline project roadmap,safe
+Are you available for the CI/CD Pipeline meeting tomorrow?,safe
+Completed editing the CI/CD Pipeline presentation draft,safe
+Signed client contract for CI/CD Pipeline services,safe
+Weekly status update report for CI/CD Pipeline operations,safe
+Re: Discussion about the SQL Database project roadmap,safe
+Are you available for the SQL Database meeting tomorrow?,safe
+Completed editing the SQL Database presentation draft,safe
+Signed client contract for SQL Database services,safe
+Weekly status update report for SQL Database operations,safe

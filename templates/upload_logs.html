@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Log Ingestion & Malware Analysis - AI Cyber Risk Platform{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="mb-4">
+        <h2 class="text-white">Log Ingestion & Malware Analysis</h2>
+        <p class="text-muted small">Ingest company logs into the SIEM parse registry, or check files for malware signatures.</p>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- Log File Ingestion Card -->
+        <div class="col-lg-6">
+            <div class="card glass-card p-4 h-100">
+                <h5 class="text-white mb-3"><i class="fa-solid fa-file-import text-primary me-2"></i>SIEM Log Ingestion Parser</h5>
+                <form action="{{ url_for('upload_logs_route') }}" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="upload_type" value="logs">
+                    
+                    <div class="mb-3">
+                        <label for="log_source" class="form-label text-secondary small">Log Source Type</label>
+                        <select class="form-select bg-dark border-secondary border-opacity-25 text-white" id="log_source" name="log_source" required>
+                            <option value="Authentication">Authentication Logs (e.g. Auth errors, SSH)</option>
+                            <option value="Employee Login">Employee Login Activity (VPN, user portals)</option>
+                            <option value="Web Server">Web Server Logs (Apache, Nginx, POST queries)</option>
+                            <option value="Email">Email Security Logs (Mail gateway logs)</option>
+                            <option value="Application">Internal Application Logs</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-secondary small">Select Log File (.csv, .json, .txt)</label>
+                        <div class="upload-zone" onclick="document.getElementById('logFile').click();">
+                            <i class="fa-solid fa-cloud-arrow-up fa-3x text-primary mb-2"></i>
+                            <p class="mb-0 text-white" id="log-file-label">Click here or Drag & Drop to select file</p>
+                            <span class="text-muted small" style="font-size:0.75rem;">Supports normalized CSV, JSON arrays, or text line events</span>
+                            <input type="file" id="logFile" name="log_file" accept=".csv,.json,.txt" class="d-none" onchange="updateFileLabel('logFile', 'log-file-label')" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 font-weight-bold" {% if current_user.role == 'Viewer' %}disabled{% endif %}>
+                        <i class="fa-solid fa-server me-2"></i>Parse & Normalise Logs
+                    </button>
+                    {% if current_user.role == 'Viewer' %}
+                        <span class="text-danger small d-block mt-1 text-center"><i class="fa-solid fa-triangle-exclamation"></i> Viewers cannot upload logs.</span>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+
+        <!-- File Reputation Signature Analysis Card -->
+        <div class="col-lg-6">
+            <div class="card glass-card p-4 h-100">
+                <h5 class="text-white mb-3"><i class="fa-solid fa-virus-slash text-danger me-2"></i>Malware Hash reputation Scanner</h5>
+                <form action="{{ url_for('upload_logs_route') }}" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="upload_type" value="malware">
+                    
+                    <div class="mb-3">
+                        <p class="text-muted small">Upload an application binary, script, or PDF. The platform calculates its **SHA-256** checksum locally and verifies reputation indicators in the malware signatures registry.</p>
+                    </div>
+
+                    <div class="mb-4" style="margin-top: 28px;">
+                        <label class="form-label text-secondary small">Select Executable/Document to Check</label>
+                        <div class="upload-zone" onclick="document.getElementById('malwareFile').click();">
+                            <i class="fa-solid fa-magnifying-glass-virus fa-3x text-danger mb-2"></i>
+                            <p class="mb-0 text-white" id="malware-file-label">Click here or Drag & Drop to select file</p>
+                            <span class="text-muted small" style="font-size:0.75rem;">The file content remains offline and secure</span>
+                            <input type="file" id="malwareFile" name="malware_file" class="d-none" onchange="updateFileLabel('malwareFile', 'malware-file-label')" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-danger w-100 font-weight-bold" {% if current_user.role == 'Viewer' %}disabled{% endif %}>
+                        <i class="fa-solid fa-shield-halved me-2"></i>Calculate Checksum & Scan
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Scanning / Previous Scanning results -->
+    {% if scan_result %}
+    <div class="card glass-card p-4 mb-4 border-danger border-opacity-30">
+        <h5 class="text-white mb-3"><i class="fa-solid fa-shield-virus text-danger me-2"></i>Malware Scan Verdict</h5>
+        <div class="row">
+            <div class="col-md-3 text-center border-end border-secondary border-opacity-25">
+                <span class="text-muted small d-block font-weight-bold">Scan Verdict</span>
+                <span class="badge badge-custom {% if scan_result.status == 'Malicious' %}badge-critical{% else %}badge-safe{% endif %} mt-2 fs-6">
+                    {{ scan_result.status }}
+                </span>
+            </div>
+            <div class="col-md-9 px-4">
+                <div class="mb-2"><strong>Target File:</strong> <code>{{ scan_result.filename }}</code></div>
+                <div class="mb-2"><strong>SHA-256 Hash:</strong> <code>{{ scan_result.sha256 }}</code></div>
+                {% if scan_result.status == 'Malicious' %}
+                    <div class="mb-2"><strong>Threat Identification:</strong> <span class="text-danger font-weight-bold">{{ scan_result.threat_name }}</span></div>
+                    <div class="mb-2"><strong>Severity:</strong> <span class="badge badge-custom badge-critical">{{ scan_result.severity }}</span></div>
+                    <div class="alert alert-danger mb-0 mt-3 border-danger border-opacity-20 text-white">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i><strong>Action Recommended:</strong> {{ scan_result.recommended_action }}
+                    </div>
+                {% else %}
+                    <div class="alert alert-success mb-0 mt-3 border-success border-opacity-20 text-white">
+                        <i class="fa-solid fa-circle-check me-2"></i><strong>Clean Signature:</strong> The file checksum is not registered in malicious databases. Safe to permit.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Phishing Scanner Text input -->
+    <div class="card glass-card p-4">
+        <h5 class="text-white mb-3"><i class="fa-solid fa-envelope-open-text text-primary me-2"></i>Email Phishing Classifier (TF-IDF + Naive Bayes)</h5>
+        <form action="{{ url_for('upload_logs_route') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="upload_type" value="phishing">
+            
+            <div class="mb-3">
+                <label for="email_text" class="form-label text-secondary small">Email Message Text (Raw content or subject line)</label>
+                <textarea class="form-control bg-dark border-secondary border-opacity-25 text-white" id="email_text" name="email_text" rows="4" placeholder="Paste the suspicious email contents here..." required></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-outline-primary font-weight-bold" {% if current_user.role == 'Viewer' %}disabled{% endif %}>
+                <i class="fa-solid fa-brain me-2"></i>Classify Phishing Risk
+            </button>
+        </form>
+        
+        {% if phishing_result %}
+        <div class="mt-4 pt-4 border-top border-secondary border-opacity-25">
+            <h6 class="text-white mb-3">Phishing Classification Result</h6>
+            <div class="row">
+                <div class="col-md-3 text-center border-end border-secondary border-opacity-25">
+                    <span class="text-muted small d-block font-weight-bold">Verdict</span>
+                    <span class="badge badge-custom {% if phishing_result.classification == 'Phishing' %}badge-critical{% elif phishing_result.classification == 'Suspicious' %}badge-high{% else %}badge-safe{% endif %} mt-2 fs-6">
+                        {{ phishing_result.classification }}
+                    </span>
+                    <span class="text-muted small d-block mt-1">Confidence: {{ phishing_result.confidence }}%</span>
+                </div>
+                <div class="col-md-9 px-4">
+                    <p class="mb-0 text-white"><strong>AI Classifier Reasoning:</strong></p>
+                    <p class="text-muted mt-2">{{ phishing_result.reasoning }}</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function updateFileLabel(inputId, labelId) {
+        const input = document.getElementById(inputId);
+        const label = document.getElementById(labelId);
+        if (input.files.length > 0) {
+            label.textContent = `Selected: ${input.files[0].name}`;
+            label.classList.add('text-primary');
+        }
+    }
+</script>
+{% endblock %}

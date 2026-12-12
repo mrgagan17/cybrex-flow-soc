@@ -1,0 +1,7 @@
+source_ip,destination_ip,username,log_type,raw_content,timestamp
+192.168.1.102,192.168.1.1,jsmith,Web Server,GET /index.html HTTP/1.1 - 200 OK,2026-06-22 12:00:00
+203.0.113.88,192.168.1.15,root,Web Server,POST /login.php?usr=admin&pwd=' OR 1=1 -- HTTP/1.1 - 500 Internal Error,2026-06-22 12:00:15
+192.168.1.103,192.168.1.1,mroberts,Web Server,GET /dashboard/metrics HTTP/1.1 - 200 OK,2026-06-22 12:00:30
+198.51.100.42,192.168.1.10,guest,Web Server,GET /search?q=<script>alert(document.cookie)</script> HTTP/1.1 - 400 Bad Request,2026-06-22 12:00:45
+192.168.1.104,192.168.1.1,apeters,Web Server,GET /static/css/bootstrap.min.css HTTP/1.1 - 200 OK,2026-06-22 12:01:00
+185.220.101.5,192.168.1.10,admin,Web Server,POST /admin/upload?file=payload.exe HTTP/1.1 - 403 Forbidden,2026-06-22 12:01:15

@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% block title %}Threat Alerts - AI Cyber Risk Platform{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="mb-4">
+        <h2 class="text-white">Threat Investigation Queue</h2>
+        <p class="text-muted small">Examine generated SIEM threat alerts, review AI-powered analyst explanations, and run manual containment responses.</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Alerts List Grid (6 columns) -->
+        <div class="col-xl-6">
+            <div class="card glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="text-white mb-0">Alert Stream</h5>
+                    <span class="text-muted small">Total: {{ alerts | length }} alert(s)</span>
+                </div>
+                
+                <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+                    <table class="table custom-table" style="cursor: pointer;">
+                        <thead>
+                            <tr>
+                                <th>IP & Target</th>
+                                <th>Log Type</th>
+                                <th>Severity</th>
+                                <th>Threat Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if alerts %}
+                                {% for alert in alerts %}
+                                <tr id="row-{{ alert.alert_id }}" onclick="selectAlert({{ alert | tojson | forceescape }})" class="alert-row">
+                                    <td>
+                                        <code>{{ alert.source_ip }}</code>
+                                        <div class="text-muted small" style="font-size:0.75rem;">User: {{ alert.username }}</div>
+                                    </td>
+                                    <td>{{ alert.log_type }}</td>
+                                    <td>
+                                        <span class="badge badge-custom {% if alert.severity == 'Critical' %}badge-critical{% elif alert.severity == 'High' %}badge-high{% elif alert.severity == 'Medium' %}badge-medium{% else %}badge-low{% endif %}">
+                                            {{ alert.severity }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="font-weight-bold {% if alert.threat_score >= 75 %}text-danger{% elif alert.threat_score >= 50 %}text-warning{% else %}text-info{% endif %}">
+                                            {{ alert.threat_score }}%
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">No security threats detected in database.</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alert Details Inspection Panel (6 columns) -->
+        <div class="col-xl-6">
+            <div class="card glass-card p-4 h-100" id="details-panel" style="min-height: 450px;">
+                <!-- Empty Placeholder -->
+                <div id="details-placeholder" class="d-flex flex-column justify-content-center align-items-center h-100 text-center py-5">
+                    <i class="fa-solid fa-microscope fa-4x text-muted mb-3"></i>
+                    <h5 class="text-muted">No Alert Selected</h5>
+                    <p class="text-muted small col-8">Click on any security alert row in the left-hand table to fetch detailed investigation logs, ML parameters, AI analysis reports, and SOAR actions.</p>
+                </div>
+
+                <!-- Actual Details Content (hidden by default) -->
+                <div id="details-content" class="d-none">
+                    <div class="d-flex justify-content-between align-items-start border-bottom border-secondary border-opacity-25 pb-3 mb-3">
+                        <div>
+                            <h4 class="text-white mb-1"><i class="fa-solid fa-triangle-exclamation text-danger me-2"></i>Alert ID: <span id="detail-alert-id"></span></h4>
+                            <span class="text-muted small">Log ID Match: #<span id="detail-log-id"></span> | Timestamp: <span id="detail-timestamp"></span></span>
+                        </div>
+                        <span id="detail-badge" class="badge badge-custom fs-6"></span>
+                    </div>
+
+                    <!-- Risk Metric Meter -->
+                    <div class="mb-4">
+                        <label class="form-label text-secondary small font-weight-bold">Risk Threat Score Index</label>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="progress bg-secondary bg-opacity-25 flex-grow-1" style="height: 12px; border-radius: 6px;">
+                                <div id="detail-progress-bar" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                            </div>
+                            <span id="detail-score-text" class="h5 mb-0 text-white font-weight-bold">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Tabs Nav -->
+                    <ul class="nav nav-tabs border-secondary border-opacity-25 mb-3" id="alertTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active bg-transparent text-secondary border-0 border-bottom border-2 font-weight-bold" id="ai-tab" data-bs-toggle="tab" data-bs-target="#ai-panel" type="button" role="tab">AI Analyst Summary</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link bg-transparent text-secondary border-0 border-bottom border-2 font-weight-bold" id="payload-tab" data-bs-toggle="tab" data-bs-target="#payload-panel" type="button" role="tab">Raw Log Payload</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link bg-transparent text-secondary border-0 border-bottom border-2 font-weight-bold" id="ml-tab" data-bs-toggle="tab" data-bs-target="#ml-panel" type="button" role="tab">ML Details</button>
+                        </li>
+                    </ul>
+
+                    <!-- Tab Contents -->
+                    <div class="tab-content" id="alertTabContent" style="max-height: 380px; overflow-y: auto; margin-bottom: 20px; padding: 10px 0;">
+                        <!-- AI Analyst Explainer -->
+                        <div class="tab-pane fade show active text-muted" id="ai-panel" role="tabpanel">
+                            <div id="detail-ai-content" class="lh-lg" style="font-size:0.92rem; white-space: pre-wrap;"></div>
+                        </div>
+                        
+                        <!-- Raw Log -->
+                        <div class="tab-pane fade" id="payload-panel" role="tabpanel">
+                            <pre class="bg-dark p-3 text-white border border-secondary border-opacity-25 rounded" style="font-size:0.8rem; overflow-x:auto;" id="detail-raw-log"></pre>
+                        </div>
+                        
+                        <!-- ML Details -->
+                        <div class="tab-pane fade" id="ml-panel" role="tabpanel">
+                            <div class="bg-dark p-3 border border-secondary border-opacity-25 rounded">
+                                <h6 class="text-white mb-3">Model Inference Metadata</h6>
+                                <div id="detail-ml-content"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SOAR Response Center -->
+                    <div class="border-top border-secondary border-opacity-25 pt-3 mt-3">
+                        <h6 class="text-white mb-3"><i class="fa-solid fa-gears text-primary me-2"></i>SOAR Containment controls</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <!-- Block IP Form -->
+                            <form id="form-block-ip" method="POST" action="{{ url_for('action_block_ip') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="ip_address" id="action-ip">
+                                <button type="submit" class="btn btn-sm btn-danger font-weight-bold" {% if current_user.role == 'Viewer' %}disabled{% endif %}>
+                                    <i class="fa-solid fa-ban me-1"></i> Block Source IP
+                                </button>
+                            </form>
+
+                            <!-- Lock User Form -->
+                            <form id="form-lock-user" method="POST" action="{{ url_for('action_lock_user') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="username" id="action-username">
+                                <button type="submit" class="btn btn-sm btn-warning font-weight-bold text-dark" id="btn-lock-account" {% if current_user.role == 'Viewer' %}disabled{% endif %}>
+                                    <i class="fa-solid fa-user-lock me-1"></i> Lock Target User
+                                </button>
+                            </form>
+
+                            <!-- Download PDF report -->
+                            <a id="btn-download-pdf" href="" class="btn btn-sm btn-outline-info font-weight-bold">
+                                <i class="fa-solid fa-file-pdf me-1"></i> Download PDF
+                            </a>
+
+                            <!-- Resolve alert Form -->
+                            <form id="form-resolve-alert" method="POST" action="{{ url_for('action_resolve_alert') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="alert_id" id="action-alert-id">
+                                <button type="submit" class="btn btn-sm btn-success font-weight-bold" {% if current_user.role == 'Viewer' %}disabled{% endif %}>
+                                    <i class="fa-solid fa-check me-1"></i> Resolve Trigger
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function selectAlert(alert) {
+        // Highlight Selected Row
+        document.querySelectorAll('.alert-row').forEach(row => row.classList.remove('bg-white', 'bg-opacity-5'));
+        document.getElementById(`row-${alert.alert_id}`).classList.add('bg-white', 'bg-opacity-5');
+
+        // Show/Hide Elements
+        document.getElementById('details-placeholder').classList.add('d-none');
+        document.getElementById('details-content').classList.remove('d-none');
+
+        // Map Content
+        document.getElementById('detail-alert-id').textContent = alert.alert_id;
+        document.getElementById('detail-log-id').textContent = alert.log_id;
+        document.getElementById('detail-timestamp').textContent = alert.timestamp;
+
+        // Threat Score Progress meter
+        const score = alert.threat_score;
+        document.getElementById('detail-score-text').textContent = `${score}%`;
+        const progressBar = document.getElementById('detail-progress-bar');
+        progressBar.style.width = `${score}%`;
+        
+        // Remove old bg colors
+        progressBar.className = 'progress-bar';
+        if (score >= 85) {
+            progressBar.classList.add('bg-danger');
+        } else if (score >= 70) {
+            progressBar.classList.add('bg-warning');
+        } else if (score >= 40) {
+            progressBar.classList.add('bg-info');
+        } else {
+            progressBar.classList.add('bg-success');
+        }
+
+        // Severity Badge
+        const badge = document.getElementById('detail-badge');
+        badge.textContent = alert.severity;
+        badge.className = 'badge badge-custom fs-6';
+        if (alert.severity === 'Critical') {
+            badge.classList.add('badge-critical');
+        } else if (alert.severity === 'High') {
+            badge.classList.add('badge-high');
+        } else if (alert.severity === 'Medium') {
+            badge.classList.add('badge-medium');
+        } else {
+            badge.classList.add('badge-low');
+        }
+
+        // Raw Log Content
+        document.getElementById('detail-raw-log').textContent = alert.raw_content;
+
+        // AI Explainer formatting
+        let rawAi = alert.ai_explanation || 'No summary generated.';
+        // Clean markdown indicators for DOM display
+        let cleanAi = rawAi
+            .replace(/###\s*(.*)/g, '<h6 class="text-white mt-3 mb-1 text-uppercase font-weight-bold">$1</h6>')
+            .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>');
+        document.getElementById('detail-ai-content').innerHTML = cleanAi;
+
+        // ML Predictions content
+        let mlDiv = document.getElementById('detail-ml-content');
+        mlDiv.innerHTML = '';
+        if (alert.ml_prediction && alert.ml_prediction !== '{}') {
+            try {
+                let mlObj = JSON.parse(alert.ml_prediction);
+                mlDiv.innerHTML = `
+                    <div class="row g-2 small">
+                        <div class="col-6 text-muted">Model Name:</div>
+                        <div class="col-6 text-white">${mlObj.model_used || 'Random Forest'}</div>
+                        <div class="col-6 text-muted">Attack Probability:</div>
+                        <div class="col-6 text-white font-weight-bold">${mlObj.probability || score}%</div>
+                        <div class="col-6 text-muted">Category Risk:</div>
+                        <div class="col-6 text-white font-weight-bold">${mlObj.risk_category || alert.severity}</div>
+                        <div class="col-6 text-muted">Action Suggested:</div>
+                        <div class="col-6 text-warning">${mlObj.recommended_action || 'Review log'}</div>
+                    </div>
+                `;
+            } catch(e) {
+                mlDiv.innerHTML = `<span class="text-muted small">Metadata payload parse error: ${e.message}</span>`;
+            }
+        } else {
+            mlDiv.innerHTML = `<span class="text-muted small">No Machine Learning metadata was registered for this log source type (${alert.log_type}). Log fits signature-based alerts.</span>`;
+        }
+
+        // Actions mapping
+        document.getElementById('action-ip').value = alert.source_ip;
+        document.getElementById('action-username').value = alert.username;
+        document.getElementById('action-alert-id').value = alert.alert_id;
+        
+        // Hide button lock account if username is unknown/root/admin
+        const username = alert.username;
+        const btnLock = document.getElementById('btn-lock-account');
+        if (username === 'unknown' || username === 'root' || username === 'admin') {
+            btnLock.classList.add('d-none');
+        } else {
+            btnLock.classList.remove('d-none');
+        }
+
+        // PDF download link
+        document.getElementById('btn-download-pdf').href = `/download_report/${alert.alert_id}`;
+    }
+
+    // Auto-load an alert if targeted in hash url (e.g. #alert-3)
+    window.addEventListener('DOMContentLoaded', () => {
+        const hash = window.location.hash;
+        if (hash && hash.startsWith('#alert-')) {
+            const alertId = hash.replace('#alert-', '');
+            const targetRow = document.getElementById(`row-${alertId}`);
+            if (targetRow) {
+                targetRow.click();
+            }
+        }
+    });
+</script>
+{% endblock %}
